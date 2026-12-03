@@ -27,12 +27,12 @@ public class Power.MainView : Switchboard.SettingsPage {
     private double total_y_delta= 0;
     private const double BRIGHTNESS_STEP = 4.0;
 
-    private const string SETTINGS_DAEMON_NAME = "org.gnome.SettingsDaemon.Power";
-    private const string SETTINGS_DAEMON_PATH = "/org/gnome/SettingsDaemon/Power";
+    private const string BRIGHTNESS_NAME = "io.elementary.gala.BrightnessManager";
+    private const string BRIGHTNESS_PATH = "/io/elementary/gala/BrightnessManager";
 
     private Gtk.DropDown powerbutton_dropdown;
     private Gtk.Scale scale;
-    private PowerSettings screen;
+    private BrightnessManager? screen = null;
 
     private enum PowerActionType {
         BLANK,
@@ -59,15 +59,25 @@ public class Power.MainView : Switchboard.SettingsPage {
 
         var label_size = new Gtk.SizeGroup (Gtk.SizeGroupMode.HORIZONTAL);
 
-        settings = new GLib.Settings ("org.gnome.settings-daemon.plugins.power");
+        var schema = GLib.SettingsSchemaSource.get_default ().lookup ("org.gnome.settings-daemon.plugins.power", true);
+        if (schema == null) {
+            critical ("gnome-settings-daemon power schema is not installed");
+            return;
+        }
+
+        settings = new GLib.Settings.full (schema, null, null);
 
         var power_manager = PowerManager.get_default ();
 
+        double initial_brightness = -1;
         try {
-            screen = Bus.get_proxy_sync (BusType.SESSION, SETTINGS_DAEMON_NAME,
-                SETTINGS_DAEMON_PATH, DBusProxyFlags.GET_INVALIDATED_PROPERTIES);
-        } catch (IOError e) {
-            warning ("Failed to get settings daemon for brightness setting");
+            screen = Bus.get_proxy_sync (BusType.SESSION, BRIGHTNESS_NAME, BRIGHTNESS_PATH);
+            if (screen.get_n_monitors () > 0) {
+                initial_brightness = screen.get_global_brightness ();
+            }
+        } catch (Error e) {
+            warning ("Brightness control unavailable: %s", e.message);
+            screen = null;
         }
 
         var box = new Gtk.Box (VERTICAL, 24);
@@ -86,7 +96,7 @@ public class Power.MainView : Switchboard.SettingsPage {
 
         box.append (devices_box);
 
-        if (screen.brightness != -1) {
+        if (screen != null && initial_brightness >= 0) {
             var als_switch = new Gtk.Switch () {
                 halign = END
             };
@@ -96,7 +106,12 @@ public class Power.MainView : Switchboard.SettingsPage {
                 xalign = 0
             };
 
-            settings.bind ("ambient-enabled", als_switch, "active", SettingsBindFlags.DEFAULT);
+            if (schema.has_key ("ambient-enabled")) {
+                settings.bind ("ambient-enabled", als_switch, "active", SettingsBindFlags.DEFAULT);
+            } else {
+                als_label.visible = false;
+                als_switch.visible = false;
+            }
 
             var scale_scroll_controller = new Gtk.EventControllerLegacy ();
 
@@ -118,10 +133,11 @@ public class Power.MainView : Switchboard.SettingsPage {
                 return Gdk.EVENT_PROPAGATE;
             });
 
-            scale.set_value (screen.brightness);
+            scale.set_value (initial_brightness * 100);
 
             scale.value_changed.connect (on_scale_value_changed);
-            ((DBusProxy)screen).g_properties_changed.connect (on_screen_properties_changed);
+            screen.monitor_brightness_changed.connect (on_brightness_changed);
+            screen.monitors_changed.connect (on_brightness_changed);
 
             var brightness_label = new Gtk.Label (_("Display Brightness")) {
                 mnemonic_widget = scale,
@@ -292,7 +308,11 @@ public class Power.MainView : Switchboard.SettingsPage {
                 halign = END,
                 valign = CENTER
             };
-            settings.bind ("power-saver-profile-on-low-battery", auto_low_power_switch, "active", DEFAULT);
+            if (schema.has_key ("power-saver-profile-on-low-battery")) {
+                settings.bind ("power-saver-profile-on-low-battery", auto_low_power_switch, "active", DEFAULT);
+            } else {
+                auto_low_power_switch.sensitive = false;
+            }
 
             var auto_low_power_label = new Granite.HeaderLabel (_("Automatically Save Power")) {
                 hexpand = true,
@@ -355,19 +375,21 @@ public class Power.MainView : Switchboard.SettingsPage {
     }
 
     private void on_scale_value_changed () {
-        var val = (int) scale.get_value ();
-        ((DBusProxy)screen).g_properties_changed.disconnect (on_screen_properties_changed);
-        screen.brightness = val;
-        ((DBusProxy)screen).g_properties_changed.connect (on_screen_properties_changed);
+        try {
+            screen.set_global_brightness (scale.get_value () / 100.0);
+        } catch (Error e) {
+            warning ("Failed to set brightness: %s", e.message);
+        }
     }
 
-    private void on_screen_properties_changed (Variant changed_properties, string[] invalidated_properties) {
-        var changed_brightness = changed_properties.lookup_value ("Brightness", new VariantType ("i"));
-        if (changed_brightness != null) {
-            var val = screen.brightness;
+    private void on_brightness_changed () {
+        try {
+            var val = screen.get_global_brightness () * 100;
             scale.value_changed.disconnect (on_scale_value_changed);
             scale.set_value (val);
             scale.value_changed.connect (on_scale_value_changed);
+        } catch (Error e) {
+            warning ("Failed to read brightness: %s", e.message);
         }
     }
 
