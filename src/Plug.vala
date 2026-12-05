@@ -32,7 +32,7 @@ namespace Power {
             supported_settings["power"] = null;
 
             Object (category: Category.HARDWARE,
-                code_name: "io.elementary.settings.power",
+                code_name: "com.oculusdesktop.settings.power",
                 display_name: _("Power"),
                 description: _("Configure display brightness, power buttons, and suspend behavior"),
                 icon: "preferences-system-power",
@@ -41,7 +41,7 @@ namespace Power {
 
         public override Gtk.Widget get_widget () {
             if (box == null) {
-                Gtk.IconTheme.get_for_display (Gdk.Display.get_default ()).add_resource_path ("/io/elementary/settings/power");
+                Gtk.IconTheme.get_for_display (Gdk.Display.get_default ()).add_resource_path ("/com/oculusdesktop/settings/power");
 
                 var headerbar = new Adw.HeaderBar () {
                     show_title = false

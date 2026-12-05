@@ -66,7 +66,7 @@ class Power.LidCloseActionComboBox : Gtk.Widget {
         if (permission == null) {
             try {
                 permission = yield new Polkit.Permission (
-                    "io.elementary.settings.power.administration",
+                    "com.oculusdesktop.settings.power.administration",
                     new Polkit.UnixProcess (Posix.getpid ())
                 );
             } catch (Error e) {

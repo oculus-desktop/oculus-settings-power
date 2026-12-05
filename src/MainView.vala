@@ -27,8 +27,8 @@ public class Power.MainView : Switchboard.SettingsPage {
     private double total_y_delta= 0;
     private const double BRIGHTNESS_STEP = 4.0;
 
-    private const string BRIGHTNESS_NAME = "io.elementary.gala.BrightnessManager";
-    private const string BRIGHTNESS_PATH = "/io/elementary/gala/BrightnessManager";
+    private const string BRIGHTNESS_NAME = "com.oculusdesktop.gala.BrightnessManager";
+    private const string BRIGHTNESS_PATH = "/com/oculusdesktop/gala/BrightnessManager";
 
     private Gtk.DropDown powerbutton_dropdown;
     private Gtk.Scale scale;
