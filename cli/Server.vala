@@ -29,17 +29,14 @@ public class LoginDHelper.Server : Object {
      */
     public signal void changed ();
 
-    private const string CONFIG_FILE = "/etc/systemd/logind.conf";
-    private const string CONFIG_GROUP = "Login";
     private const string ACTION_ID = "com.oculusdesktop.settings.power.administration";
 
-    private KeyFile file;
+    private LogindConfig config = new LogindConfig ();
 
-    private bool _present = false;
     public bool present {
         get {
             reset_timeout ();
-            return _present;
+            return config.present;
         }
     }
 
@@ -64,22 +61,12 @@ public class LoginDHelper.Server : Object {
         }
     }
 
-    construct {
-        file = new KeyFile ();
-
-        try {
-            _present = file.load_from_file (CONFIG_FILE, KeyFileFlags.KEEP_COMMENTS);
-        } catch (Error e) {
-            warning (e.message);
-        }
-    }
-
     /**
      * set_key:
      * @key: the key to set
      * @value: the value that key will be set with
      *
-     * Sets the @key to @value in the logind config file (that is /etc/systemd/logind.conf)
+     * Sets the @key to @value in our logind drop-in (see get_config_file ())
      *
      * In order for this method to succeed, the caller must be already granted the 
      * com.oculusdesktop.settings.power.administration policy PolicyKit permission, otherwise
@@ -94,45 +81,39 @@ public class LoginDHelper.Server : Object {
             throw new IOError.PERMISSION_DENIED ("Error: sender not authorized");
         }
 
-        file.set_string (CONFIG_GROUP, key, value);
-
-        try {
-            file.save_to_file (CONFIG_FILE);
-            changed ();
-        } catch (Error e) {
-            throw e;
-        }
+        config.set_value (key, value);
+        changed ();
     }
 
     /**
      * get_key:
      * @key: the key to retrieve
      *
-     * Returns the value of @key in the logind config file (that is /etc/systemd/logind.conf)
+     * Returns the value of @key in effect across the logind config files
      *
-     * If the @key does not exist, an error will be thrown
+     * If the @key is not set anywhere, an error will be thrown
      *
      * Returns: the value for the @key
      */
     public string get_key (string key) throws Error {
         reset_timeout ();
 
-        try {
-            return file.get_string (CONFIG_GROUP, key);
-        } catch (Error e) {
-            throw e;
+        var value = config.get_value (key);
+        if (value == null) {
+            throw new IOError.NOT_FOUND ("%s is not set", key);
         }
+
+        return value;
     }
 
     /**
      * get_config_file:
      *
-     * Gets a full path to the current used logind config file (at the moment this
-     * will always return "/etc/systemd/logind.conf")
+     * Gets the full path of the logind drop-in that set_key () writes
      */
     public string get_config_file () throws Error {
         reset_timeout ();
-        return CONFIG_FILE;
+        return config.drop_in_path;
     }
 
     private static bool get_sender_is_authorized (BusName sender) {

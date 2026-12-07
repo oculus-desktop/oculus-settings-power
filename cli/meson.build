@@ -17,10 +17,13 @@ install_data(
     install_dir: join_paths(datadir, 'dbus-1', 'system.d')
 )
 
+logind_config_file = files('LogindConfig.vala')
+
 executable(
     helper_name,
     'main.vala',
     'Server.vala',
+    logind_config_file,
     interfaces_file,
     dependencies: [
         glib_dep,
