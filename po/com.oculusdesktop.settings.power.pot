@@ -1,14 +1,14 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the io.elementary.settings.power package.
+# This file is distributed under the same license as the com.oculusdesktop.settings.power package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: io.elementary.settings.power\n"
+"Project-Id-Version: com.oculusdesktop.settings.power\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-10-09 20:23+0000\n"
+"POT-Creation-Date: 2026-12-12 10:28-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -25,61 +25,61 @@ msgstr ""
 msgid "Authentication is required to manage power settings"
 msgstr ""
 
-#: src/Device.vala:54
+#: src/Device.vala:58
 msgid "Charging"
 msgstr ""
 
-#: src/Device.vala:56
+#: src/Device.vala:60
 msgid "Using battery power"
 msgstr ""
 
-#: src/Device.vala:58
+#: src/Device.vala:62
 msgid "Empty"
 msgstr ""
 
-#: src/Device.vala:60
+#: src/Device.vala:64
 msgid "Fully charged"
 msgstr ""
 
-#: src/Device.vala:62
+#: src/Device.vala:66
 msgid "Waiting to charge"
 msgstr ""
 
-#: src/Device.vala:64
+#: src/Device.vala:68
 msgid "Waiting to use battery power"
 msgstr ""
 
-#: src/Device.vala:66
+#: src/Device.vala:70
 msgid "Unknown"
 msgstr ""
 
 #. Coarse battery level can sometimes be unknown, percentage is more reliable
-#: src/Device.vala:193
+#: src/Device.vala:209
 msgctxt "battery-level"
 msgid "Critical"
 msgstr ""
 
-#: src/Device.vala:195
+#: src/Device.vala:211
 msgctxt "battery-level"
 msgid "Low"
 msgstr ""
 
-#: src/Device.vala:197
+#: src/Device.vala:213
 msgctxt "battery-level"
 msgid "Good"
 msgstr ""
 
-#: src/Device.vala:199
+#: src/Device.vala:215
 msgctxt "battery-level"
 msgid "High"
 msgstr ""
 
-#: src/Device.vala:201
+#: src/Device.vala:217
 msgctxt "battery-level"
 msgid "Full"
 msgstr ""
 
-#: src/Device.vala:205
+#: src/Device.vala:221
 msgid "Unknown. Device may be locked."
 msgstr ""
 
@@ -87,64 +87,64 @@ msgstr ""
 msgid "Power"
 msgstr ""
 
-#: src/MainView.vala:94 src/Plug.vala:86
+#: src/MainView.vala:104 src/Plug.vala:86
 msgid "Automatically Adjust Brightness"
 msgstr ""
 
-#: src/MainView.vala:126 src/Plug.vala:91
+#: src/MainView.vala:142 src/Plug.vala:91
 msgid "Display Brightness"
 msgstr ""
 
-#: src/MainView.vala:147
+#: src/MainView.vala:163
 msgid "Some changes will not take effect until you restart this computer"
 msgstr ""
 
-#: src/MainView.vala:156 src/Plug.vala:92
+#: src/MainView.vala:172 src/Plug.vala:92
 msgid "Lid Close Behavior"
 msgstr ""
 
-#: src/MainView.vala:164 src/Plug.vala:93
+#: src/MainView.vala:180 src/Plug.vala:93
 msgid "Lid Close With External Display"
 msgstr ""
 
-#: src/MainView.vala:195 src/Plug.vala:88
+#: src/MainView.vala:211 src/Plug.vala:88
 msgid "Automatic Display Off"
 msgstr ""
 
 #. FIXME: Virtual machines can only shutdown or do nothing. Tablets always suspend.
-#: src/MainView.vala:205 src/Widgets/LidCloseActionComboBox.vala:52
+#: src/MainView.vala:221 src/Widgets/LidCloseActionComboBox.vala:52
 msgid "Do nothing"
 msgstr ""
 
-#: src/MainView.vala:206 src/Widgets/LidCloseActionComboBox.vala:48
+#: src/MainView.vala:222 src/Widgets/LidCloseActionComboBox.vala:48
 msgid "Suspend"
 msgstr ""
 
-#: src/MainView.vala:207
+#: src/MainView.vala:223
 msgid "Ask to shutdown"
 msgstr ""
 
-#: src/MainView.vala:212 src/Plug.vala:94
+#: src/MainView.vala:228 src/Plug.vala:94
 msgid "Power Button Behavior"
 msgstr ""
 
-#: src/MainView.vala:226 src/MainView.vala:266 src/Plug.vala:95
+#: src/MainView.vala:242 src/MainView.vala:282 src/Plug.vala:95
 msgid "Suspend When Inactive For"
 msgstr ""
 
-#: src/MainView.vala:251
+#: src/MainView.vala:267
 msgid "Plugged In"
 msgstr ""
 
-#: src/MainView.vala:297 src/Plug.vala:87
+#: src/MainView.vala:317 src/Plug.vala:87
 msgid "Automatically Save Power"
 msgstr ""
 
-#: src/MainView.vala:300
+#: src/MainView.vala:320
 msgid "Power Saver mode will be used when battery is low"
 msgstr ""
 
-#: src/MainView.vala:309
+#: src/MainView.vala:329
 msgid "On Battery"
 msgstr ""
 
@@ -164,8 +164,32 @@ msgstr ""
 msgid "Battery Levels"
 msgstr ""
 
-#: src/Widgets/BatteryBox.vala:30
+#: src/Widgets/BatteryBox.vala:31
 msgid "Show Percentage In Panel"
+msgstr ""
+
+#: src/Widgets/BatteryBox.vala:59
+msgid "Preserve Battery Health"
+msgstr ""
+
+#: src/Widgets/BatteryBox.vala:61 src/Widgets/BatteryBox.vala:88
+msgid ""
+"Limits how far the battery charges to help it last longer. It may stop short "
+"of 100%."
+msgstr ""
+
+#. Only promise a number when the hardware gave us one
+#: src/Widgets/BatteryBox.vala:86
+#, c-format
+msgid "Stops charging at %u%% to help the battery last longer."
+msgstr ""
+
+#: src/Widgets/BatteryBox.vala:112
+msgid "Couldn't change battery health mode."
+msgstr ""
+
+#: src/Widgets/BatteryBox.vala:198
+msgid "Charging paused by battery health mode"
 msgstr ""
 
 #: src/Widgets/DevicesBox.vala:8
