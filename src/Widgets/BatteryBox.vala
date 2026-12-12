@@ -189,12 +189,19 @@ public class Power.BatteryBox : Gtk.Grid {
                 })
             );
 
-            device.bind_property ("state", state_label, "label", SYNC_CREATE,
-                ((binding, srcval, ref targetval) => {
-                    targetval.set_string (((Device.State) srcval).to_string ());
-                    return true;
-                })
-            );
+            // With battery health mode on, a battery held below 100% would otherwise read as just "Fully charged"
+            // or "Waiting to charge"
+            void update_state_label () {
+                var at_limit = device.charge_threshold_enabled && device.percentage < 100
+                    && (device.state == PENDING_CHARGE || device.state == FULLY_CHARGED);
+
+                state_label.label = at_limit ? _("Charging paused by battery health mode") : device.state.to_string ();
+            }
+
+            update_state_label ();
+            device.notify["state"].connect (() => update_state_label ());
+            device.notify["percentage"].connect (() => update_state_label ());
+            device.notify["charge-threshold-enabled"].connect (() => update_state_label ());
 
             update_levelbar_offsets ();
             device.notify["state"].connect (update_levelbar_offsets);
