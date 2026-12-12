@@ -12,6 +12,10 @@ public interface Power.UpowerDevice : DBusProxy {
     public abstract double percentage { owned get; }
     public abstract string model { owned get; }
     public abstract uint32 battery_level { owned get; }
+    public abstract bool charge_threshold_supported { owned get; }
+    public abstract bool charge_threshold_enabled { owned get; }
+    public abstract uint32 charge_end_threshold { owned get; }
+    public abstract async void enable_charge_threshold (bool enabled) throws Error;
     public abstract void refresh () throws Error;
     public abstract Device.State state { owned get; }
     [DBus (name = "Type")]
@@ -105,6 +109,12 @@ public class Power.Device : Object {
     public State state { get; private set; default = UNKNOWN; }
     public Type device_type { get; private set; default = UNKNOWN; }
 
+    /* Battery health mode (UPower charge threshold). Some hardware only offers a firmware mode, in which case
+     * charge_end_threshold stays 0; it is only a percentage when the firmware accepts one. */
+    public bool charge_threshold_supported { get; private set; default = false; }
+    public bool charge_threshold_enabled { get; private set; default = false; }
+    public uint charge_end_threshold { get; private set; default = 0; }
+
     private UpowerDevice upower_device;
 
     public Device (string path) {
@@ -139,6 +149,12 @@ public class Power.Device : Object {
         model = upower_device.model; // Can sometimes update eg when phone is trusted
         percentage = upower_device.percentage;
         state = upower_device.state;
+
+        if (device_type == BATTERY) {
+            charge_threshold_supported = upower_device.charge_threshold_supported;
+            charge_threshold_enabled = upower_device.charge_threshold_enabled;
+            charge_end_threshold = upower_device.charge_end_threshold;
+        }
 
         switch (device_type) {
             case UPS:
@@ -207,6 +223,10 @@ public class Power.Device : Object {
                 description = "%.0f%%".printf (percentage);
             }
         }
+    }
+
+    public async void set_charge_threshold (bool enabled) throws Error {
+        yield upower_device.enable_charge_threshold (enabled);
     }
 
     public bool equal_func (Device other) {
