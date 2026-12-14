@@ -42,13 +42,16 @@ namespace Power {
     /* gnome-settings-daemon no longer exports org.gnome.SettingsDaemon.Power.Screen.
      * The Oculus compositor (gala) provides display brightness instead. */
     [DBus (name = "com.oculusdesktop.gala.BrightnessManager")]
-    interface BrightnessManager : GLib.Object {
+    interface GalaBrightnessManager : GLib.Object {
         public signal void monitors_changed ();
-        public signal void monitor_brightness_changed (int index, double brightness);
+        public signal void monitor_brightness_changed (int index, double value);
 
-        public abstract int get_n_monitors () throws GLib.Error;
-        public abstract double get_global_brightness () throws GLib.Error;
-        public abstract void set_global_brightness (double scale) throws GLib.Error;
+        public abstract double get_global_brightness () throws GLib.IOError, GLib.DBusError;
+        public abstract double get_monitor_brightness (int index) throws GLib.IOError, GLib.DBusError;
+        public abstract string get_monitor_name (int index) throws GLib.IOError, GLib.DBusError;
+        public abstract int get_n_monitors () throws GLib.IOError, GLib.DBusError;
+        public abstract void set_global_brightness (double scale) throws GLib.IOError, GLib.DBusError;
+        public abstract void set_monitor_brightness (int index, double brightness) throws GLib.IOError, GLib.DBusError;
     }
 
     [DBus (name = "org.freedesktop.UPower")]

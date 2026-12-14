@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: com.oculusdesktop.settings.power\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 10:28-0500\n"
+"POT-Creation-Date: 2026-12-14 19:41+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -83,68 +83,64 @@ msgstr ""
 msgid "Unknown. Device may be locked."
 msgstr ""
 
-#: src/MainView.vala:49 src/Plug.vala:36
+#: src/MainView.vala:37 src/Plug.vala:36
 msgid "Power"
 msgstr ""
 
-#: src/MainView.vala:104 src/Plug.vala:86
+#: src/MainView.vala:77 src/Plug.vala:86
 msgid "Automatically Adjust Brightness"
 msgstr ""
 
-#: src/MainView.vala:142 src/Plug.vala:91
-msgid "Display Brightness"
-msgstr ""
-
-#: src/MainView.vala:163
+#: src/MainView.vala:118
 msgid "Some changes will not take effect until you restart this computer"
 msgstr ""
 
-#: src/MainView.vala:172 src/Plug.vala:92
+#: src/MainView.vala:127 src/Plug.vala:92
 msgid "Lid Close Behavior"
 msgstr ""
 
-#: src/MainView.vala:180 src/Plug.vala:93
+#: src/MainView.vala:135 src/Plug.vala:93
 msgid "Lid Close With External Display"
 msgstr ""
 
-#: src/MainView.vala:211 src/Plug.vala:88
+#: src/MainView.vala:166 src/Plug.vala:88
 msgid "Automatic Display Off"
 msgstr ""
 
 #. FIXME: Virtual machines can only shutdown or do nothing. Tablets always suspend.
-#: src/MainView.vala:221 src/Widgets/LidCloseActionComboBox.vala:52
+#: src/MainView.vala:176 src/Widgets/LidCloseActionComboBox.vala:52
 msgid "Do nothing"
 msgstr ""
 
-#: src/MainView.vala:222 src/Widgets/LidCloseActionComboBox.vala:48
+#: src/MainView.vala:177 src/Widgets/LidCloseActionComboBox.vala:48
 msgid "Suspend"
 msgstr ""
 
-#: src/MainView.vala:223
+#: src/MainView.vala:178
 msgid "Ask to shutdown"
 msgstr ""
 
-#: src/MainView.vala:228 src/Plug.vala:94
+#: src/MainView.vala:183 src/Plug.vala:94
 msgid "Power Button Behavior"
 msgstr ""
 
-#: src/MainView.vala:242 src/MainView.vala:282 src/Plug.vala:95
+#: src/MainView.vala:197 src/MainView.vala:237 src/Plug.vala:95
 msgid "Suspend When Inactive For"
 msgstr ""
 
-#: src/MainView.vala:267
+#: src/MainView.vala:222
 msgid "Plugged In"
 msgstr ""
 
-#: src/MainView.vala:317 src/Plug.vala:87
+#: src/MainView.vala:272 src/Plug.vala:87
 msgid "Automatically Save Power"
 msgstr ""
 
-#: src/MainView.vala:320
+#: src/MainView.vala:275
 msgid "Power Saver mode will be used when battery is low"
 msgstr ""
 
-#: src/MainView.vala:329
+#: src/MainView.vala:284
 msgid "On Battery"
 msgstr ""
 
@@ -158,6 +154,10 @@ msgstr ""
 
 #: src/Plug.vala:90
 msgid "Dim Display"
+msgstr ""
+
+#: src/Plug.vala:91
+msgid "Display Brightness"
 msgstr ""
 
 #: src/Widgets/BatteryBox.vala:22
