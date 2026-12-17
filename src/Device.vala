@@ -24,6 +24,7 @@ public interface Power.UpowerDevice : DBusProxy {
 
 public class Power.Device : Object {
     private const string UPOWER_NAME = "org.freedesktop.UPower";
+    private const string ACCESSORY_PREFIX = "devices:";
 
     [CCode (type_signature = "u")]
     public enum State {
@@ -121,7 +122,44 @@ public class Power.Device : Object {
         Object (path: path);
     }
 
+    /* A mouse or keyboard whose battery UPower does not know; the path is not an object path */
+    public Device.accessory (OculusDevices.Device info) {
+        Object (path: ACCESSORY_PREFIX + info.id);
+        update_accessory (info);
+    }
+
+    /* The device service's name for this device, or null for one of UPower's */
+    public string? accessory_id {
+        owned get {
+            return path.has_prefix (ACCESSORY_PREFIX) ? path.substring (ACCESSORY_PREFIX.length) : null;
+        }
+    }
+
+    public void update_accessory (OculusDevices.Device info) {
+        device_type = info.kind == "keyboard" ? Type.KEYBOARD : Type.MOUSE;
+        icon_name = info.kind == "keyboard" ? "input-keyboard" : "input-mouse";
+        model = info.name;
+        coarse_battery_level = info.battery_coarse;
+        percentage = info.battery_percentage;
+        description = info.battery_description ();
+        switch (info.battery_state) {
+            case "charging":
+                state = CHARGING;
+                break;
+            case "full":
+                state = FULLY_CHARGED;
+                break;
+            default:
+                state = percentage < 0 ? State.UNKNOWN : State.DISCHARGING;
+                break;
+        }
+    }
+
     construct {
+        if (path.has_prefix (ACCESSORY_PREFIX)) {
+            return;
+        }
+
         try {
             upower_device = Bus.get_proxy_sync (
                 SYSTEM,

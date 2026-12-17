@@ -112,6 +112,11 @@ public class Power.DevicesBox : Gtk.Grid {
             attach (charge_revealer, 2, 0, 1, 2);
             attach (charge_levelbar, 3, 0, 1, 2);
 
+            // Sleep and low battery settings, for the devices that have them
+            if (device.accessory_id != null) {
+                attach (new OculusDevices.SettingsBox.power (device.accessory_id) { margin_top = 6 }, 1, 2, 3);
+            }
+
             size_group.add_widget (name_label);
             size_group.add_widget (charge_label);
 

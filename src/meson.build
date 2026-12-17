@@ -35,6 +35,7 @@ shared_module(
         dependency('gtk4'),
         polkit_dep,
         meson.get_compiler('vala').find_library('posix'),
+        dependency('oculusdevices-1'),
         switchboard_dep
     ],
     install: true,

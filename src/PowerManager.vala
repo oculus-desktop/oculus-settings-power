@@ -36,6 +36,41 @@ public class Power.PowerManager : Object {
         } catch (Error e) {
             critical ("Connecting to UPower bus failed: %s", e.message);
         }
+
+        OculusDevices.Client.get_default ().changed.connect (update_accessories);
+        update_accessories ();
+    }
+
+    /* Batteries of mice and keyboards that only the device service can read */
+    private void update_accessories () {
+        var found = OculusDevices.Client.get_default ().battery_devices ();
+        var known = new GenericSet<string> (str_hash, str_equal);
+
+        for (int i = (int) devices.get_n_items () - 1; i >= 0; i--) {
+            var device = (Device) devices.get_item (i);
+            if (device.accessory_id == null) {
+                continue;
+            }
+
+            bool still = false;
+            foreach (unowned var info in found) {
+                if (info.id == device.accessory_id) {
+                    device.update_accessory (info);
+                    known.add (info.id);
+                    still = true;
+                }
+            }
+
+            if (!still) {
+                devices.remove (i);
+            }
+        }
+
+        foreach (unowned var info in found) {
+            if (!(info.id in known)) {
+                devices.append (new Device.accessory (info));
+            }
+        }
     }
 
     public bool on_battery () {
@@ -77,8 +112,9 @@ public class Power.PowerManager : Object {
         uint position = -1;
 
         // Try devices first. More likely to be unplugged than batteries
-        devices.find_with_equal_func (new Device (device_path), (EqualFunc<Device>) Device.equal_func, out position);
-        if (position != -1) {
+        var found = devices.find_with_equal_func (new Device (device_path), (EqualFunc<Device>) Device.equal_func,
+                                                  out position);
+        if (found) {
             devices.remove (position);
             return;
         }
