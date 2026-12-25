@@ -225,6 +225,7 @@ public class Power.MainView : Switchboard.SettingsPage {
         var stack_switcher = new Gtk.StackSwitcher () {
             stack = stack
         };
+        Marble.StackSwitcher.style (stack_switcher);
 
         var size_group = new Gtk.SizeGroup (Gtk.SizeGroupMode.HORIZONTAL);
         if (size_group.get_widgets ().length () == 0) {
