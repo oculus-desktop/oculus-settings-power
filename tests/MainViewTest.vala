@@ -144,22 +144,24 @@ Power.MainView view;
 GLib.Settings power;
 
 void test_laptop () {
-    assert (says (view, "Battery Level"));
-    assert (says (view, "63"));
-    assert (says (view, "Using battery power"));
-    assert (says (view, "Stops charging at 80% to help the battery last longer."));
-    assert (says (view, "Trackball") && says (view, "30%"));
-    assert (says (view, "Lid Close Behavior"));
-    assert (says (view, "Panel") && says (view, "Desk screen"));
-    assert (view.stack.get_child_by_name ("battery") != null);
+    assert_true (says (view, "Battery Level"));
+    assert_true (says (view, "63"));
+    assert_true (says (view, "Using battery power"));
+    assert_true (says (view, "Stops charging at 80% to help the battery last longer."));
+    assert_true (says (view, "Trackball"));
+    assert_true (says (view, "30%"));
+    assert_true (says (view, "Lid Close Behavior"));
+    assert_true (says (view, "Panel"));
+    assert_true (says (view, "Desk screen"));
+    assert_nonnull (view.stack.get_child_by_name ("battery"));
 }
 
 void test_lid_actions () {
     var boxes = all (view, typeof (Power.LidCloseActionComboBox));
-    assert (boxes.length == 2);
+    assert_cmpint (boxes.length, CompareOperator.EQ, 2);
     /* Lock with the lid alone, shut down when docked, as the helper says */
-    assert (((Gtk.DropDown) boxes[0].get_first_child ()).selected == 2);
-    assert (((Gtk.DropDown) boxes[1].get_first_child ()).selected == 1);
+    assert_cmpuint (((Gtk.DropDown) boxes[0].get_first_child ()).selected, CompareOperator.EQ, 2);
+    assert_cmpuint (((Gtk.DropDown) boxes[1].get_first_child ()).selected, CompareOperator.EQ, 1);
 }
 
 /* The timeout drop down that shows `position` in the chosen grid */
@@ -173,23 +175,23 @@ void test_timeouts () {
     var ac = dropdown_in (view.stack.get_child_by_name ("ac"));
     var battery = dropdown_in (view.stack.get_child_by_name ("battery"));
     /* 15 minutes; never on battery, whatever the number says */
-    assert (ac.selected == 3);
-    assert (battery.selected == 0);
+    assert_cmpuint (ac.selected, CompareOperator.EQ, 3);
+    assert_cmpuint (battery.selected, CompareOperator.EQ, 0);
 
     ac.selected = 6;
-    assert (power.get_int ("sleep-inactive-ac-timeout") == 3600);
+    assert_cmpint (power.get_int ("sleep-inactive-ac-timeout"), CompareOperator.EQ, 3600);
     ac.selected = 0;
-    assert (power.get_string ("sleep-inactive-ac-type") == "nothing");
+    assert_cmpstr (power.get_string ("sleep-inactive-ac-type"), CompareOperator.EQ, "nothing");
     battery.selected = 1;
-    assert (power.get_int ("sleep-inactive-battery-timeout") == 300);
-    assert (power.get_string ("sleep-inactive-battery-type") == "suspend");
+    assert_cmpint (power.get_int ("sleep-inactive-battery-timeout"), CompareOperator.EQ, 300);
+    assert_cmpstr (power.get_string ("sleep-inactive-battery-type"), CompareOperator.EQ, "suspend");
 
     /* A time in between shows as the next one up */
     power.set_string ("sleep-inactive-ac-type", "suspend");
     power.set_int ("sleep-inactive-ac-timeout", 700);
     settle (100);
-    assert (ac.selected == 3);
-    assert (power.get_int ("sleep-inactive-ac-timeout") == 700);
+    assert_cmpuint (ac.selected, CompareOperator.EQ, 3);
+    assert_cmpint (power.get_int ("sleep-inactive-ac-timeout"), CompareOperator.EQ, 700);
 }
 
 void test_power_button () {
@@ -202,37 +204,39 @@ void test_power_button () {
         }
     }
 
-    assert (dropdown != null && dropdown.selected == 2);
+    assert_nonnull (dropdown);
+    assert_cmpuint (dropdown.selected, CompareOperator.EQ, 2);
     dropdown.selected = 1;
-    assert (power.get_string ("power-button-action") == "suspend");
+    assert_cmpstr (power.get_string ("power-button-action"), CompareOperator.EQ, "suspend");
     power.set_string ("power-button-action", "nothing");
     settle (100);
-    assert (dropdown.selected == 0);
+    assert_cmpuint (dropdown.selected, CompareOperator.EQ, 0);
 }
 
 void test_power_modes () {
     var daemon = new GLib.Settings ("io.elementary.settings-daemon.power");
     var buttons = all (view.stack.get_child_by_name ("ac"), typeof (Gtk.CheckButton));
     /* Only the profiles this computer has */
-    assert (buttons.length == 2);
-    assert (((Gtk.CheckButton) buttons[1]).active);
+    assert_cmpint (buttons.length, CompareOperator.EQ, 2);
+    assert_true (((Gtk.CheckButton) buttons[1]).active);
     ((Gtk.CheckButton) buttons[0]).active = true;
-    assert (daemon.get_string ("profile-plugged-in") == "power-saver");
+    assert_cmpstr (daemon.get_string ("profile-plugged-in"), CompareOperator.EQ, "power-saver");
 }
 
 void test_brightness () {
     var rows = all (view, typeof (Power.ScreenBrightnessRow));
-    assert (rows.length == 2);
+    assert_cmpint (rows.length, CompareOperator.EQ, 2);
     var scales = all (rows[1], typeof (Gtk.Scale));
     var scale = (Gtk.Scale) scales[0];
-    assert (scale.get_value () == 0.5);
+    assert_cmpfloat (scale.get_value (), CompareOperator.EQ, 0.5);
     calls_lock.lock ();
     calls.remove_range (0, calls.length);
     calls_lock.unlock ();
     scale.set_value (0.8);
     settle (100);
     calls_lock.lock ();
-    assert (calls.length == 1 && calls[0] == "SetMonitorBrightness (1, 0.80000000000000004)");
+    assert_cmpint (calls.length, CompareOperator.EQ, 1);
+    assert_cmpstr (calls[0], CompareOperator.EQ, "SetMonitorBrightness (1, 0.80000000000000004)");
     calls_lock.unlock ();
 }
 
