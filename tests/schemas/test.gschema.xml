@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <enum id="test.power-action">
+    <value nick="blank" value="0"/>
+    <value nick="suspend" value="1"/>
+    <value nick="nothing" value="5"/>
+  </enum>
+  <enum id="test.button-action">
+    <value nick="nothing" value="0"/>
+    <value nick="suspend" value="1"/>
+    <value nick="hibernate" value="2"/>
+    <value nick="interactive" value="3"/>
+  </enum>
+  <schema id="org.gnome.settings-daemon.plugins.power" path="/org/gnome/settings-daemon/plugins/power/">
+    <key name="sleep-inactive-ac-timeout" type="i"><default>900</default></key>
+    <key name="sleep-inactive-ac-type" enum="test.power-action"><default>'suspend'</default></key>
+    <key name="sleep-inactive-battery-timeout" type="i"><default>1800</default></key>
+    <key name="sleep-inactive-battery-type" enum="test.power-action"><default>'nothing'</default></key>
+    <key name="power-button-action" enum="test.button-action"><default>'interactive'</default></key>
+    <key name="ambient-enabled" type="b"><default>false</default></key>
+    <key name="power-saver-profile-on-low-battery" type="b"><default>true</default></key>
+  </schema>
+  <schema id="org.gnome.desktop.session" path="/org/gnome/desktop/session/">
+    <key name="idle-delay" type="u"><default>300</default></key>
+  </schema>
+  <schema id="io.elementary.panel.power" path="/io/elementary/panel/power/">
+    <key name="show-percentage" type="b"><default>false</default></key>
+  </schema>
+  <schema id="io.elementary.settings-daemon.power" path="/io/elementary/settings-daemon/power/">
+    <key name="profile-plugged-in" type="s"><default>'balanced'</default></key>
+    <key name="profile-on-good-battery" type="s"><default>'power-saver'</default></key>
+  </schema>
+</schemalist>
