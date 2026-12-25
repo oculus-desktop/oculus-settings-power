@@ -35,6 +35,7 @@ public class Power.MainView : Switchboard.SettingsPage {
     public MainView () {
         Object (
             title: _("Power"),
+            description: _("Choose when this computer turns off the screen, sleeps and saves power."),
             icon: new ThemedIcon ("preferences-system-power")
         );
     }
