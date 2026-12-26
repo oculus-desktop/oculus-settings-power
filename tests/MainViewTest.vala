@@ -5,7 +5,8 @@
 
 /*
  * The page against a made-up laptop: UPower, power-profiles-daemon, the logind helper and the compositor's
- * brightness service are all answered by this program on a private bus. Settings stay in memory.
+ * brightness service are all answered by this program on a private bus. Settings stay in memory, and every case
+ * gets them as they were and a page of its own.
  */
 
 const string BATTERY_PATH = "/org/freedesktop/UPower/devices/battery_BAT0";
@@ -14,6 +15,8 @@ const string MOUSE_PATH = "/org/freedesktop/UPower/devices/mouse_0";
 GenericArray<string> calls;
 Mutex calls_lock;
 DBusConnection server;
+/* Kept for the whole process and only stopped: disposing of a TestDBus waits half a minute for the shared connections */
+TestDBus bus;
 
 Variant dictionary (string[] names, Variant[] values) {
     var builder = new VariantBuilder (VariantType.VARDICT);
@@ -240,18 +243,79 @@ void test_brightness () {
     calls_lock.unlock ();
 }
 
+Gtk.Window window;
+
+/* A new page in a window, over settings at their defaults */
+class PageCase {
+    private TestFunc body;
+
+    public PageCase (owned TestFunc body) {
+        this.body = (owned) body;
+    }
+
+    public void set_up (void* fixture) {
+        foreach (unowned var id in new string[] { "org.gnome.settings-daemon.plugins.power",
+                                                 "io.elementary.settings-daemon.power" }) {
+            var settings = new GLib.Settings (id);
+            foreach (unowned var key in settings.settings_schema.list_keys ()) {
+                settings.reset (key);
+            }
+        }
+
+        calls_lock.lock ();
+        calls.remove_range (0, calls.length);
+        calls_lock.unlock ();
+
+        power = new GLib.Settings ("org.gnome.settings-daemon.plugins.power");
+        view = new Power.MainView ();
+        window = new Gtk.Window () { child = view, default_width = 800, default_height = 900 };
+        window.present ();
+        settle (500);
+    }
+
+    public void run (void* fixture) {
+        body ();
+    }
+
+    public void tear_down (void* fixture) {
+        window.destroy ();
+        window = null;
+        view = null;
+        settle (100);
+    }
+}
+
+GenericArray<PageCase> cases;
+
+void add (TestSuite suite, string name, owned TestFunc body) {
+    var page = new PageCase ((owned) body);
+    cases.add (page);
+    suite.add (new TestCase (name, page.set_up, page.run, page.tear_down));
+}
+
 int main (string[] args) {
     Test.init (ref args);
     Log.set_always_fatal (LogLevelFlags.LEVEL_ERROR | LogLevelFlags.LEVEL_CRITICAL);
 
-    /* Not GTestDBus: the watcher it forks hangs in Mesa's exit handlers once GTK is up */
-    Subprocess bus;
+    if (Environment.find_program_in_path ("dbus-daemon") == null) {
+        return 77;
+    }
+
+    /* Up before GTK starts: the watcher it forks hangs in Mesa's exit handlers otherwise. up () clears the display. */
+    var display = Environment.get_variable ("DISPLAY");
+    var wayland = Environment.get_variable ("WAYLAND_DISPLAY");
+    bus = new TestDBus (TestDBusFlags.NONE);
+    bus.up ();
+    if (display != null) {
+        Environment.set_variable ("DISPLAY", display, true);
+    }
+    if (wayland != null) {
+        Environment.set_variable ("WAYLAND_DISPLAY", wayland, true);
+    }
+
     try {
-        bus = new Subprocess.newv ({ "dbus-daemon", "--session", "--nofork", "--print-address" },
-                                   SubprocessFlags.STDOUT_PIPE);
-        var address = new DataInputStream (bus.get_stdout_pipe ()).read_line ();
+        var address = bus.get_bus_address ();
         Environment.set_variable ("DBUS_SYSTEM_BUS_ADDRESS", address, true);
-        Environment.set_variable ("DBUS_SESSION_BUS_ADDRESS", address, true);
         calls = new GenericArray<string> ();
         server = new DBusConnection.for_address_sync (address,
             DBusConnectionFlags.AUTHENTICATION_CLIENT | DBusConnectionFlags.MESSAGE_BUS_CONNECTION);
@@ -262,27 +326,33 @@ int main (string[] args) {
                               new Variant ("(su)", name, 0), null, DBusCallFlags.NONE, -1);
         }
     } catch (Error e) {
-        return 77;
+        error (e.message);
     }
 
     if (!Gtk.init_check ()) {
-        bus.force_exit ();
+        bus.stop ();
         return 77;
     }
 
-    power = new GLib.Settings ("org.gnome.settings-daemon.plugins.power");
-    view = new Power.MainView ();
-    var window = new Gtk.Window () { child = view, default_width = 800, default_height = 900 };
-    window.present ();
-    settle (500);
-
-    Test.add_func ("/power/laptop", test_laptop);
-    Test.add_func ("/power/lid", test_lid_actions);
-    Test.add_func ("/power/timeouts", test_timeouts);
-    Test.add_func ("/power/button", test_power_button);
-    Test.add_func ("/power/modes", test_power_modes);
-    Test.add_func ("/power/brightness", test_brightness);
+    cases = new GenericArray<PageCase> ();
+    var suite = new TestSuite ("power");
+    add (suite, "laptop", test_laptop);
+    add (suite, "lid", test_lid_actions);
+    add (suite, "timeouts", test_timeouts);
+    add (suite, "button", test_power_button);
+    add (suite, "modes", test_power_modes);
+    add (suite, "brightness", test_brightness);
+    TestSuite.get_root ().add_suite ((owned) suite);
     var status = Test.run ();
-    bus.force_exit ();
+
+    /* Stopping the bus closes the shared connections, which must not end the process first */
+    try {
+        Bus.get_sync (BusType.SESSION).exit_on_close = false;
+        Bus.get_sync (BusType.SYSTEM).exit_on_close = false;
+    } catch (IOError e) {
+        error (e.message);
+    }
+    server.exit_on_close = false;
+    bus.stop ();
     return status;
 }
